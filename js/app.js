@@ -789,12 +789,32 @@ function wireUp() {
   $('#btnSettings').addEventListener('click', () => {
     sheet.hidden = false;
     const m = pickMime(S.preferMp4);
+    const ext = m ? extFor(m).toUpperCase() : '';
+    const withRo = (w) => (/[A-Za-z]$/.test(w) ? w + '으로' : w + '로');
     $('#sheetNote').textContent = m
-      ? `이 기기에서는 ${extFor(m).toUpperCase()} 로 저장됩니다. 1080p·고화질은 1분에 약 70MB 정도입니다.`
+      ? `이 기기에서는 ${withRo(ext)} 저장됩니다. 1080p·고화질은 1분에 약 70MB입니다.`
       : '이 브라우저는 녹화를 지원하지 않습니다. 크롬 최신 버전을 권합니다.';
   });
   $('#sheetClose').addEventListener('click', () => { sheet.hidden = true; });
   sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.hidden = true; });
+  $('#camSeg').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-cam]');
+    if (!b) return;
+    const f = b.dataset.cam;
+    if (f === S.facing) return;
+    S.facing = f;
+    $$('#camSeg button').forEach((x) => x.classList.toggle('on', x === b));
+    // 후면 카메라는 거울 보기를 끈다
+    S.mirror = (f === 'user');
+    $('#btnMirror').classList.toggle('on', S.mirror);
+    $('#mirrorVal').textContent = S.mirror ? 'ON' : 'OFF';
+    if (camStream) {
+      stopCamera();
+      await startCamera();
+    }
+    toast(f === 'user' ? '전면 카메라 (거울 보기)' : '후면 카메라 — 강의 촬영에 더 선명합니다');
+  });
+
   $('#resSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-rescon]');
     if (!b) return;
