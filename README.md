@@ -3,7 +3,7 @@
 초록 커튼 앞에서 찍은 세로(9:16) 영상을 **배경까지 합성해 바로 저장**하는 웹 스튜디오입니다.
 서버 없이 GitHub Pages에서만 돌아가고(비용 0원), 카메라 영상은 기기 밖으로 나가지 않습니다.
 
-- 웹 스튜디오: https://triviumkorea.github.io/chroma-studio/
+- 웹 스튜디오: https://triviumkorea.github.io/lecture-studio/
 - 만든 곳: 트리비움 스튜디오
 
 ## 무엇을 할 수 있나
@@ -62,7 +62,7 @@ test/                 검증 스크립트와 결과 스크린샷
 ## 배포
 
 ```bash
-./deploy.sh triviumkorea/chroma-studio   # 푸시 + Pages 켜기 + 라이브 200 확인
+./deploy.sh triviumkorea/lecture-studio   # 푸시 + Pages 켜기 + 라이브 200 확인
 ```
 
 저장소가 없으면 먼저 github.com/new 에서 **Public** 저장소 `chroma-studio`를 만들고,

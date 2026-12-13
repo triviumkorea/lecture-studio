@@ -2,7 +2,7 @@
 # GitHub Pages 배포 (저장소가 이미 있고, Pickle GitHub 앱이 그 저장소에 접근할 수 있어야 함)
 # 사용: ./deploy.sh [owner/repo]
 set -euo pipefail
-REPO="${1:-triviumkorea/chroma-studio}"
+REPO="${1:-triviumkorea/lecture-studio}"
 cd "$(dirname "$0")"
 
 echo "== 1. 원격 확인"
