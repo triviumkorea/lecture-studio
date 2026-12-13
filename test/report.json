@@ -1,0 +1,229 @@
+{
+ "pixels_default": {
+  "corner": [
+   9,
+   17,
+   22
+  ],
+  "corner2": [
+   10,
+   19,
+   24
+  ],
+  "face": [
+   46,
+   34,
+   30
+  ],
+  "shirt": [
+   39,
+   47,
+   79
+  ],
+  "neckEdge": [
+   196,
+   152,
+   122
+  ],
+  "hairEdge": [
+   19,
+   38,
+   44
+  ],
+  "w": 1080,
+  "h": 1920
+ },
+ "pixels_library": {
+  "corner": [
+   70,
+   52,
+   29
+  ],
+  "corner2": [
+   39,
+   27,
+   17
+  ],
+  "face": [
+   46,
+   34,
+   30
+  ],
+  "shirt": [
+   39,
+   47,
+   79
+  ],
+  "neckEdge": [
+   196,
+   152,
+   122
+  ],
+  "hairEdge": [
+   137,
+   102,
+   63
+  ],
+  "w": 1080,
+  "h": 1920
+ },
+ "pixels_none": {
+  "corner": [
+   33,
+   37,
+   40
+  ],
+  "corner2": [
+   33,
+   37,
+   40
+  ],
+  "face": [
+   46,
+   34,
+   30
+  ],
+  "shirt": [
+   39,
+   47,
+   79
+  ],
+  "neckEdge": [
+   196,
+   152,
+   122
+  ],
+  "hairEdge": [
+   48,
+   54,
+   56
+  ],
+  "w": 1080,
+  "h": 1920
+ },
+ "record": {
+  "card_hidden": null,
+  "info": "00:05 · 329KB · WEBM",
+  "download": "recorded.webm",
+  "bytes": 337268,
+  "filename": "크로마_완성본_20261213_1330.webm"
+ },
+ "pixels_edit": {
+  "corner": [
+   33,
+   43,
+   38
+  ],
+  "corner2": [
+   19,
+   27,
+   25
+  ],
+  "face": [
+   219,
+   174,
+   142
+  ],
+  "shirt": [
+   36,
+   43,
+   73
+  ],
+  "neckEdge": [
+   192,
+   148,
+   119
+  ],
+  "hairEdge": [
+   31,
+   42,
+   39
+  ],
+  "w": 1080,
+  "h": 1920
+ },
+ "export": {
+  "card_hidden": null,
+  "info": "00:03 · 269KB · WEBM",
+  "bytes": 275142,
+  "filename": "크로마_배경교체_20261213_1330.webm",
+  "file": "/workspace/work/chroma-studio/test/shots/exported.webm"
+ },
+ "overflow_390": {
+  "vw": 390,
+  "scrollW": 390,
+  "bodyScrollW": 390,
+  "bad": []
+ },
+ "overflow_360": {
+  "vw": 360,
+  "scrollW": 360,
+  "bodyScrollW": 360,
+  "bad": []
+ },
+ "overflow_desktop": {
+  "vw": 1280,
+  "scrollW": 1280,
+  "bodyScrollW": 1280,
+  "bad": [
+   {
+    "t": "BUTTON.bg-thumb",
+    "l": 1231,
+    "r": 1291
+   },
+   {
+    "t": "SPAN.ph",
+    "l": 1231,
+    "r": 1291
+   },
+   {
+    "t": "IMG.",
+    "l": 1232,
+    "r": 1290
+   },
+   {
+    "t": "SPAN.",
+    "l": 1231,
+    "r": 1291
+   }
+  ]
+ },
+ "ai": {
+  "note": "AI 누끼 준비 완료 — 초록 커튼 없이 사람만 남깁니다",
+  "pixels": {
+   "corner": [
+    33,
+    43,
+    38
+   ],
+   "corner2": [
+    19,
+    27,
+    25
+   ],
+   "face": [
+    46,
+    34,
+    30
+   ],
+   "shirt": [
+    39,
+    47,
+    79
+   ],
+   "neckEdge": [
+    196,
+    152,
+    122
+   ],
+   "hairEdge": [
+    31,
+    42,
+    39
+   ],
+   "w": 1080,
+   "h": 1920
+  }
+ },
+ "console_errors": []
+}

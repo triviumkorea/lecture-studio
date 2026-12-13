@@ -54,7 +54,10 @@ export class StudioRecorder {
     const videoStream = canvas.captureStream(fps);
     let stream = videoStream;
     if (audioStream && audioStream.getAudioTracks().length) {
-      stream = new MediaStream([...videoStream.getVideoTracks(), ...audioStream.getAudioTracks()]);
+      // 빌려온 오디오 트랙은 녹화가 끝나도 끄지 않는다 (마이크·원본 소리 유지)
+      const at = audioStream.getAudioTracks();
+      at.forEach((t) => { t.__keep = true; });
+      stream = new MediaStream([...videoStream.getVideoTracks(), ...at]);
     }
     this.mime = pickMime(opts.preferMp4 !== false);
     const cfg = { videoBitsPerSecond: opts.bitrate || 9000000, audioBitsPerSecond: 128000 };

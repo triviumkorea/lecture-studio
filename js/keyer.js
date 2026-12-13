@@ -113,31 +113,35 @@ void subjectAt(vec2 uv, out vec3 col, out float a){
   vec3 c = sampleSrc(uv);
   vec2 ch = chroma(c);
   vec2 kc = chroma(uKey);
+  float klen = max(length(kc), 1e-4);
+  vec2 kdir = kc / klen;
+  float proj = dot(ch, kdir);          // 키 색 방향으로 얼마나 오염됐나
+  float contam = clamp(proj / klen, 0.0, 1.0);
+
   float t = mix(0.040, 0.300, uSens);
   float s = mix(0.004, 0.110, uSoft);
-
   float d = length(ch - kc);
   float a1 = smoothstep(t, t + s, d);
+
+  // 오염된 경계 픽셀은 반투명으로 남기지 않고 덜어낸다 (초록 테두리·후광 방지)
+  a1 *= 1.0 - uDespill * 0.95 * smoothstep(0.10, 0.62, contam);
 
   // 피부톤 보호: 초록 조명을 뒤집어쓴 얼굴이 뚫리지 않게
   float skin = skinAt(c);
   a1 = max(a1, skin * 0.92);
 
   // 디스필: 키 방향 크로마 성분만 걷어낸다 (초록/파랑 키 모두)
-  float klen = max(length(kc), 1e-4);
-  vec2 kdir = kc / klen;
-  float proj = dot(ch, kdir);
   if (proj > 0.0) {
     // 경계 근처에서는 더 강하게 — 초록 테두리(림) 제거
-    float edgeZone = 1.0 - smoothstep(0.30, 0.92, a1);
-    float take = proj * clamp(uDespill * (0.55 + 0.45 * (1.0 - a1)) * (1.0 + 1.25 * edgeZone), 0.0, 1.25);
+    float edgeZone = max(1.0 - smoothstep(0.30, 0.92, a1), smoothstep(0.06, 0.40, contam));
+    float take = proj * clamp(uDespill * (0.72 + 0.28 * (1.0 - a1)) * (1.0 + 1.1 * edgeZone), 0.0, 1.3);
     ch -= kdir * min(take, proj);
     // 피부는 색이 죽지 않도록 덜 걷어낸다
     ch = mix(ch, mix(chroma(c), ch, 0.35), skin * 0.8);
     c = clamp(fromYcc(luma(c), ch), 0.0, 1.0);
   }
   col = c;
-  a = a1;
+  a = clamp(a1, 0.0, 1.0);
 }
 
 void main(){

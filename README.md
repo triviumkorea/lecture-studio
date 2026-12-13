@@ -56,5 +56,15 @@ test/                 검증 스크립트와 결과 스크린샷
 
 `test/run_tests.py` — 헤드리스 크로미움으로
 초록 스크린 가짜 카메라를 넣고 ① 콘솔 에러 0 ② 390px·360px 가로 넘침 0
-③ 크로마키·디스필 픽셀 검증 ④ 5초 녹화 → MP4 다운로드 ⑤ 영상 배경 교체 → 새 영상 저장
+③ 크로마키·디스필 픽셀 검증 ④ 5초 녹화 → 영상 다운로드 ⑤ 영상 배경 교체 → 새 영상 저장
 ⑥ AI 누끼 로드까지 확인합니다.
+
+## 배포
+
+```bash
+./deploy.sh triviumkorea/chroma-studio   # 푸시 + Pages 켜기 + 라이브 200 확인
+```
+
+저장소가 없으면 먼저 github.com/new 에서 **Public** 저장소 `chroma-studio`를 만들고,
+Pickle GitHub 앱(github.com/apps/pickle/installations/new)에 그 저장소 접근을 허용해야 합니다.
+Pages API 권한이 없을 때는 저장소 Settings → Pages → Branch `main` / `(root)` → Save 로 켭니다.
