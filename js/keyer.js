@@ -108,15 +108,15 @@ float skinAt(vec3 c){
 
 vec3 sampleSrc(vec2 uv){ return texture(uSrc, uv).rgb; }
 
-// 한 지점의 알파(인물=1). 디스필까지 반영한 색을 함께 돌려준다.
-void subjectAt(vec2 uv, out vec3 col, out float a){
+// 한 지점의 알파(인물=1). 디스필까지 반영한 색과 오염도를 함께 돌려준다.
+void subjectAt(vec2 uv, out vec3 col, out float a, out float contam){
   vec3 c = sampleSrc(uv);
   vec2 ch = chroma(c);
   vec2 kc = chroma(uKey);
   float klen = max(length(kc), 1e-4);
   vec2 kdir = kc / klen;
   float proj = dot(ch, kdir);          // 키 색 방향으로 얼마나 오염됐나
-  float contam = clamp(proj / klen, 0.0, 1.0);
+  contam = clamp(proj / klen, 0.0, 1.0);
 
   float t = mix(0.040, 0.300, uSens);
   float s = mix(0.004, 0.110, uSoft);
@@ -124,7 +124,7 @@ void subjectAt(vec2 uv, out vec3 col, out float a){
   float a1 = smoothstep(t, t + s, d);
 
   // 오염된 경계 픽셀은 반투명으로 남기지 않고 덜어낸다 (초록 테두리·후광 방지)
-  a1 *= 1.0 - uDespill * 0.95 * smoothstep(0.10, 0.62, contam);
+  a1 *= 1.0 - uDespill * 0.95 * smoothstep(0.08, 0.55, contam);
 
   // 피부톤 보호: 초록 조명을 뒤집어쓴 얼굴이 뚫리지 않게
   float skin = skinAt(c);
@@ -150,18 +150,18 @@ void main(){
   if (uMirror > 0.5) uv.x = 1.0 - uv.x;
   vec2 suv = (uv - 0.5) * uSrcScale + 0.5;
 
-  vec3 col; float a;
-  subjectAt(suv, col, a);
+  vec3 col; float a; float contam;
+  subjectAt(suv, col, a, contam);
 
   // 페더: 경계 알파를 몇 점 평균해 계단을 없앤다
   if (uFeather > 0.0) {
     vec2 o = uFeather * uTexel * 1.35;
-    vec3 tmp; float b;
+    vec3 tmp; float b; float ct;
     float acc = a * 2.0; float wsum = 2.0;
-    subjectAt(suv + vec2( o.x,  o.y * 0.5), tmp, b); acc += b; wsum += 1.0;
-    subjectAt(suv + vec2(-o.x,  o.y * 0.5), tmp, b); acc += b; wsum += 1.0;
-    subjectAt(suv + vec2( o.x * 0.4,  o.y), tmp, b); acc += b; wsum += 1.0;
-    subjectAt(suv + vec2(-o.x * 0.4, -o.y), tmp, b); acc += b; wsum += 1.0;
+    subjectAt(suv + vec2( o.x,  o.y * 0.5), tmp, b, ct); acc += b; wsum += 1.0;
+    subjectAt(suv + vec2(-o.x,  o.y * 0.5), tmp, b, ct); acc += b; wsum += 1.0;
+    subjectAt(suv + vec2( o.x * 0.4,  o.y), tmp, b, ct); acc += b; wsum += 1.0;
+    subjectAt(suv + vec2(-o.x * 0.4, -o.y), tmp, b, ct); acc += b; wsum += 1.0;
     a = acc / wsum;
   }
 
@@ -169,12 +169,13 @@ void main(){
   a = clamp((a - uChoke) / max(0.001, 1.0 - uChoke), 0.0, 1.0);
   a *= uKeyAlpha;
 
-  // AI 마스크 모드
+  // AI 마스크 모드 (초록이 섞인 경계는 마스크가 남겨도 덜어낸다)
   if (uUseMask > 0.5) {
     float m = texture(uMask, suv).r;
     float lo = 0.5 - uMaskSoft * 0.62, hi = 0.5 + uMaskSoft * 0.62;
     m = smoothstep(lo, hi, m);
-    a = mix(a, m * uKeyAlpha, 1.0);
+    float clean = 1.0 - uDespill * 0.9 * smoothstep(0.08, 0.55, contam);
+    a = mix(a, m * uKeyAlpha * clean, 1.0);
   }
 
   // 인물 그레이딩
