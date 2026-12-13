@@ -1,0 +1,3 @@
+test/shots/
+test/__pycache__/
+*.log

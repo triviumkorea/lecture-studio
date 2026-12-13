@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#080a0b">
+<title>크로마 스튜디오 · 9:16 누끼 촬영</title>
+<link rel="stylesheet" href="css/studio.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f10'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%232fe08a' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ff3b57'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="led" id="led" aria-hidden="true"></span>
+      <div class="brand-txt">
+        <h1>크로마 스튜디오</h1>
+        <p>TRIVIUM STUDIO · 9:16</p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="모드">
+      <button class="tab on" data-tab="live" role="tab" aria-selected="true">촬영</button>
+      <button class="tab" data-tab="edit" role="tab" aria-selected="false">배경 교체</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="stage" id="stage">
+      <canvas id="canvas" width="1080" height="1920"></canvas>
+
+      <div class="hud">
+        <div class="chip rec-chip" id="recChip"><i></i><span id="recTime">00:00</span></div>
+        <div class="chip" id="fpsChip">-- fps</div>
+      </div>
+
+      <div class="picker-veil" id="pickerVeil">
+        <div class="cross"><i></i><span></span></div>
+        <p>초록 배경을 눌러 주세요</p>
+      </div>
+
+      <div class="stage-msg" id="stageMsg">
+        <div class="msg-inner">
+          <div class="msg-icon" id="msgIcon">◉</div>
+          <h2 id="msgTitle">카메라를 켜 주세요</h2>
+          <p id="msgBody">초록 커튼 앞에서 버튼 한 번이면 누끼가 됩니다.</p>
+          <button class="btn primary" id="msgBtn">카메라 켜기</button>
+        </div>
+      </div>
+
+      <div class="result-card" id="resultCard" hidden>
+        <video id="resultVideo" playsinline muted loop></video>
+        <div class="result-meta">
+          <strong id="resultName">완성본</strong>
+          <span id="resultInfo"></span>
+        </div>
+        <div class="result-actions">
+          <a class="btn primary" id="resultSave" download>저장하기</a>
+          <button class="btn ghost" id="resultClose">닫기</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="deck" id="deck">
+
+    <!-- ============ 촬영 ============ -->
+    <div class="pane on" data-pane="live">
+      <div class="seg" id="modeSeg" role="group" aria-label="누끼 방식">
+        <button class="seg-btn on" data-mode="chroma">초록 크로마키</button>
+        <button class="seg-btn" data-mode="ai">AI 자동 누끼</button>
+      </div>
+      <p class="seg-note" id="modeNote">초록 커튼으로 가장 깨끗한 경계 — 커튼이 없으면 AI 모드</p>
+
+      <div class="qa-row">
+        <button class="qa" id="btnPick" aria-pressed="false">
+          <span class="qa-ic">◎</span><span class="qa-t">키 색</span>
+          <b class="swatch" id="keySwatch"></b>
+        </button>
+        <button class="qa" id="btnAdj" aria-pressed="false">
+          <span class="qa-ic">☰</span><span class="qa-t">조정</span>
+        </button>
+        <button class="qa" id="btnMirror" aria-pressed="true">
+          <span class="qa-ic">⇋</span><span class="qa-t">거울</span><b id="mirrorVal">ON</b>
+        </button>
+        <button class="qa" id="btnSettings">
+          <span class="qa-ic">⚙</span><span class="qa-t">녹화</span><b id="resVal">1080p</b>
+        </button>
+      </div>
+
+      <div class="bg-block">
+        <div class="block-head">
+          <h3>배경</h3>
+          <div class="head-actions">
+            <label class="mini-file">＋ 사진<input type="file" id="bgImgInput" accept="image/*" hidden></label>
+            <label class="mini-file">＋ 영상<input type="file" id="bgVidInput" accept="video/*" hidden></label>
+          </div>
+        </div>
+        <div class="bg-strip" id="bgStrip"></div>
+      </div>
+
+      <div class="dock">
+        <button class="save-toggle" id="saveToggle" aria-pressed="false">
+          <span class="st-ic" id="stIcon">▣</span>
+          <span class="st-txt"><b id="stTitle">완성본 저장</b><i id="stSub">배경까지 합성</i></span>
+        </button>
+        <button class="rec-btn" id="btnRec" aria-label="녹화 시작">
+          <span class="rec-inner" id="recInner"></span>
+        </button>
+        <button class="dock-side" id="btnGallery">
+          <span>▤</span><i>최근</i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ 배경 교체 ============ -->
+    <div class="pane" data-pane="edit" hidden>
+      <label class="file-drop" id="fileDrop">
+        <input type="file" id="srcFile" accept="video/*,image/*" hidden>
+        <span class="fb-ic">⤒</span>
+        <span class="fb-txt"><b>초록 배경 영상·사진 불러오기</b><i>찍어 둔 원본이면 배경을 몇 번이든 바꿀 수 있어요</i></span>
+      </label>
+
+      <div class="src-bar" id="srcBar" hidden>
+        <button class="icon-btn" id="btnPlay" aria-label="재생">▶</button>
+        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="재생 위치">
+        <span class="src-time" id="srcTime">00:00.0</span>
+      </div>
+
+      <div class="qa-row">
+        <button class="qa" id="btnPick2">
+          <span class="qa-ic">◎</span><span class="qa-t">키 색</span>
+          <b class="swatch" id="keySwatch2"></b>
+        </button>
+        <button class="qa" id="btnAdj2" aria-pressed="false">
+          <span class="qa-ic">☰</span><span class="qa-t">조정</span>
+        </button>
+        <button class="qa" id="btnInfo2">
+          <span class="qa-ic">ⓘ</span><span class="qa-t">원본</span><b id="srcMeta">—</b>
+        </button>
+      </div>
+
+      <div class="bg-block">
+        <div class="block-head">
+          <h3>바꿀 배경</h3>
+          <div class="head-actions">
+            <label class="mini-file">＋ 사진<input type="file" id="bgImgInput2" accept="image/*" hidden></label>
+            <label class="mini-file">＋ 영상<input type="file" id="bgVidInput2" accept="video/*" hidden></label>
+          </div>
+        </div>
+        <div class="bg-strip" id="bgStrip2"></div>
+      </div>
+
+      <div class="dock">
+        <button class="save-toggle" id="stillBtn">
+          <span class="st-ic">▣</span>
+          <span class="st-txt"><b>현재 장면 PNG</b><i>한 장만 뽑기</i></span>
+        </button>
+        <button class="rec-btn export" id="btnExport" aria-label="영상으로 저장" disabled>
+          <span class="rec-inner"><b>영상<br>저장</b></span>
+        </button>
+        <button class="dock-side" id="btnReplay">
+          <span>↺</span><i>처음</i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 세부 조정 시트 (공용) -->
+    <div class="adj-sheet" id="adjSheet" hidden>
+      <div class="adj-head">
+        <b>세부 조정</b>
+        <div class="adj-tools">
+          <button id="adjReset">기본값</button>
+          <button id="adjClose">완료</button>
+        </div>
+      </div>
+      <div class="sliders" id="sliders"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 녹화 설정 시트 -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-panel">
+    <div class="sheet-grab"></div>
+    <h2>녹화 설정</h2>
+    <div class="sheet-row">
+      <span>해상도</span>
+      <div class="seg small" id="resSeg">
+        <button data-rescon="720">720p</button>
+        <button data-rescon="1080" class="on">1080p</button>
+      </div>
+    </div>
+    <div class="sheet-row">
+      <span>화질</span>
+      <div class="seg small" id="brSeg">
+        <button data-br="5000000">표준</button>
+        <button data-br="9000000" class="on">고화질</button>
+        <button data-br="14000000">최고</button>
+      </div>
+    </div>
+    <div class="sheet-row">
+      <span>파일 형식</span>
+      <div class="seg small" id="fmtSeg">
+        <button data-mp4="1" class="on">MP4 우선</button>
+        <button data-mp4="0">WebM</button>
+      </div>
+    </div>
+    <div class="sheet-note" id="sheetNote"></div>
+    <button class="btn primary wide" id="sheetClose">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
